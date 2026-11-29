@@ -15,8 +15,10 @@ from typing import Any, Callable, Optional, Type
 from langchain_core.tools import BaseTool
 from pydantic import BaseModel, Field
 
-__all__ = ['FidemCheckShop', 'fidem_check', 'is_verified']
-__version__ = '0.1.0'
+__all__ = ['FidemCheckShop', 'fidem_check', 'is_verified', 'verify_merchant_identity', 'MerchantIdentityError']
+__version__ = '0.2.0'
+
+from ._senal import MerchantIdentityError, verify_merchant_identity  # noqa: E402  signed claim (UCP signal)
 
 API = 'https://fidemcheck.com/api/v1/shop'
 DESCRIPCION = (

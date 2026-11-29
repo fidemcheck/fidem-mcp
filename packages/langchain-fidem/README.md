@@ -57,3 +57,14 @@ If you prefer MCP, Fidem also runs a remote MCP server at `https://fidemcheck.co
 - Fidem gives no score and no buying advice, and says nothing about product quality or delivery.
 
 MIT licence. Fidem, hola@fidemcheck.com.
+
+## Verify the signed merchant identity (new in 0.2.0)
+
+When Fidem holds a signed record for a domain, it issues a short-lived signed claim (UCP signal `com.fidemcheck.merchant_identity`, compact JWS, Ed25519 over RFC 8785 JSON). `verify_merchant_identity` fetches it, checks the signature against Fidem's published key, the canonical bytes, the validity window and that the claim is about the domain you asked for, and returns a route: `identity_ok`, `escalate` (ask the person) or `block`. No claim on record means `escalate`, never fraud. The claim says who operates the domain, not who may receive the money: check the payee, the amount and your limits yourself. Spec and reference verifier: https://github.com/fidemcheck/mvf-spec/tree/main/ucp
+
+```python
+from langchain_fidem import verify_merchant_identity
+
+r = verify_merchant_identity('tienda-demo.fidemcheck.com')
+print(r['route'])   # block: Fidem's fictitious shop, never pay it
+```

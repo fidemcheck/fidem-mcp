@@ -15,7 +15,7 @@ export async function fidemCheck(domain, { fetch: f = globalThis.fetch, maxWaitS
   const url = `${API}?domain=${encodeURIComponent(String(domain).trim())}`;
   const limit = Date.now() + maxWaitSeconds * 1000;
   for (;;) {
-    const r = await f(url, { headers: { Accept: 'application/json', 'User-Agent': 'fidemcheck-ai-sdk/0.1.0' }, signal });
+    const r = await f(url, { headers: { Accept: 'application/json', 'User-Agent': 'fidemcheck-ai-sdk/0.2.0' }, signal });
     if (r.status === 429) return { error: 'rate_limited', detail: 'Too many lookups from this connection. Try again later.' };
     const body = await r.json();
     if (body.error) return body;
@@ -46,5 +46,7 @@ export function checkShop(options = {}) {
     execute: async ({ domain }, { abortSignal } = {}) => fidemCheck(domain, { ...options, signal: abortSignal }),
   });
 }
+
+export { verifyMerchantIdentity, verifyClaim, route, jcs, MerchantIdentityError, ISSUER, SIGNAL, PROFILE, TYP } from './senal.js';
 
 export default checkShop;

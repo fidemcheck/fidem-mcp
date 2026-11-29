@@ -59,12 +59,16 @@ curl "https://fidemcheck.com/api/v1/shop?domain=shop.example"
 
 ## Packages
 
-If you would rather call it as a tool than connect the MCP server, the same check comes as a package. Both wait on their own while the first lookup of a new domain is still running, so the agent never acts on a partial answer.
+If you would rather call it as a tool than connect the MCP server, the same check comes as a package. All of them wait on their own while the first lookup of a new domain is still running, so the agent never acts on a partial answer.
 
 - **Vercel AI SDK:** [`@fidemcheck/ai-sdk`](https://www.npmjs.com/package/@fidemcheck/ai-sdk) ([source](packages/ai-sdk)), with `checkShop()`, `fidemCheck()` and `isVerified()`.
 - **LangChain:** [`langchain-fidem`](https://pypi.org/project/langchain-fidem/) ([source](packages/langchain-fidem)), with `FidemCheckShop`, `fidem_check()` and `is_verified()`.
+- **OpenAI Agents SDK:** [`openai-agents-fidem`](https://pypi.org/project/openai-agents-fidem/) ([source](packages/openai-agents-fidem)).
+- **CrewAI:** [`crewai-fidem`](https://pypi.org/project/crewai-fidem/) ([source](packages/crewai-fidem)), with `FidemCheckShopTool`.
 
-Install them with `npm install @fidemcheck/ai-sdk ai zod` or `pip install langchain-fidem`.
+Install them with `npm install @fidemcheck/ai-sdk ai zod`, `pip install langchain-fidem`, `pip install openai-agents-fidem` or `pip install crewai-fidem`.
+
+Since 0.2.0 every package can also verify Fidem's signed merchant-identity claim (UCP signal `com.fidemcheck.merchant_identity`) before an agent pays: `verifyMerchantIdentity()` in JavaScript, `verify_merchant_identity()` in Python. It checks the Ed25519 signature against Fidem's published keys and returns `identity_ok`, `escalate` or `block`. The claim says which company operates the domain, not who may receive the money. Spec: [mvf-spec/ucp](https://github.com/fidemcheck/mvf-spec/tree/main/ucp).
 
 ## Examples and framework guides
 

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "openai-agents-fidem"
+version = "0.2.0"
+description = "Check which company operates an online shop before an AI agent pays. Fidem shop check as an OpenAI Agents SDK tool. Free, no API key."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Fidem", email = "hola@fidemcheck.com" }]
+keywords = ["openai-agents", "openai", "ai-agents", "agentic-commerce", "merchant-verification", "mcp", "fidem", "tool"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Intended Audience :: Developers",
+  "Topic :: Software Development :: Libraries",
+]
+dependencies = ["openai-agents>=0.2", "cryptography>=41"]
+
+[project.urls]
+Homepage = "https://fidemcheck.com/openai-agents-sdk-check-online-shop.html"
+Documentation = "https://fidemcheck.com/for-agents.html"
+Source = "https://github.com/fidemcheck/fidem-mcp"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/openai_agents_fidem"]

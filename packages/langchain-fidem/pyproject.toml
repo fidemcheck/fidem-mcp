@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "langchain-fidem"
-version = "0.1.0"
+version = "0.2.0"
 description = "Check which company operates an online shop before an AI agent pays. Fidem shop check as a LangChain tool. Free, no API key."
 readme = "README.md"
 license = "MIT"
@@ -18,7 +18,7 @@ classifiers = [
   "Intended Audience :: Developers",
   "Topic :: Software Development :: Libraries",
 ]
-dependencies = ["langchain-core>=0.3", "pydantic>=2"]
+dependencies = ["langchain-core>=0.3", "pydantic>=2", "cryptography>=41"]
 
 [project.urls]
 Homepage = "https://fidemcheck.com/langchain-check-online-shop.html"
