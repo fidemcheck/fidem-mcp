@@ -42,6 +42,30 @@ def _b64(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + '=' * (-len(s) % 4))
 
 
+def _numero(x: float) -> str:
+    """RFC 8785 number (the ECMAScript rule), as on Fidem's server. /api/v1/shop answers carry a few decimals, which a receipt
+    covers. NaN and infinity do not exist in JSON."""
+    if x != x or x in (float('inf'), float('-inf')):
+        raise MerchantIdentityError('invalid_claims', 'NaN or infinity')
+    if x == 0:
+        return '0'
+    from decimal import Decimal
+    t = Decimal(repr(x)).as_tuple()
+    cifras = ''.join(map(str, t.digits)).rstrip('0') or '0'
+    k = len(cifras)
+    n = t.exponent + len(t.digits) - len(cifras) + k
+    if k <= n <= 21:
+        r = cifras + '0' * (n - k)
+    elif 0 < n <= 21:
+        r = cifras[:n] + '.' + cifras[n:]
+    elif -6 < n <= 0:
+        r = '0.' + '0' * (-n) + cifras
+    else:
+        e = n - 1
+        r = cifras[0] + ('.' + cifras[1:] if k > 1 else '') + 'e' + ('+' if e > 0 else '-') + str(abs(e))
+    return ('-' if t.sign else '') + r
+
+
 def _jcs(v: Any) -> str:
     """RFC 8785 for the values these claims use: strings, integers, booleans, null, arrays and objects."""
     if v is None:
@@ -50,6 +74,8 @@ def _jcs(v: Any) -> str:
         return 'true' if v else 'false'
     if isinstance(v, int):
         return str(v)
+    if isinstance(v, float):
+        return _numero(v)
     if isinstance(v, str):
         return json.dumps(v, ensure_ascii=False)
     if isinstance(v, (list, tuple)):
@@ -86,6 +112,8 @@ def _check_claims(c: Any) -> dict:
         bad('verified needs register_matched or better')
     if c['entity'] is None and c['assurance'] != 'none':
         bad('entity can only be null when assurance is none')
+    if c['entity'] is not None and c['assurance'] == 'none':
+        bad('assurance none requires entity null')
     return c
 
 
@@ -104,6 +132,8 @@ def verify_claim(jws: str, jwks: dict, now: Optional[float] = None) -> dict:
         raise MerchantIdentityError('malformed', 'header')
     if not isinstance(header, dict) or set(header) != {'alg', 'kid', 'typ'} or header['alg'] != 'EdDSA' or header['typ'] != TYP:
         raise MerchantIdentityError('malformed', 'header must be exactly {alg: EdDSA, kid, typ}')
+    if _jcs(header).encode('utf-8') != _b64(h64):
+        raise MerchantIdentityError('malformed', 'protected header is not RFC 8785 bytes')
     key = next((k for k in (jwks or {}).get('keys', []) if k.get('kid') == header['kid']), None)
     if not key or key.get('kty') != 'OKP' or key.get('crv') != 'Ed25519':
         raise MerchantIdentityError('unknown_kid', str(header['kid']))
@@ -179,3 +209,55 @@ def verify_merchant_identity(domain: str, require_representation: bool = False, 
     return {'route': route(claims, require_representation), 'decision': claims['decision'], 'assurance': claims['assurance'],
             'representation_proven': claims['representation_proven'], 'entity': claims['entity'],
             'expires_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(claims['exp'])), 'claims': claims}
+
+
+RECEIPTS_JWKS_URL = ISSUER + '/.well-known/fidem-receipts-jwks.json'
+TYP_RECEIPT = 'application/fidem-check-receipt+jwt'
+PROFILE_RECEIPT = 'com.fidemcheck.check_receipt/1'
+
+
+def verify_receipt(answer: dict, jwks: Optional[dict] = None, timeout: float = 20,
+                   pide: Optional[Callable[[str, float], tuple]] = None) -> dict:
+    """Check the signed receipt Fidem adds to a /api/v1/shop answer made with an API key.
+
+    The receipt proves what Fidem answered, to which account and when: its response_sha256 is the SHA-256 of the RFC 8785
+    form of the whole answer without the receipt. Returns the receipt claims or raises MerchantIdentityError (no_receipt,
+    malformed, unknown_kid, invalid_signature, non_canonical_payload, response_mismatch). The receipt key is not the key
+    that signs shop verifications: it is published at RECEIPTS_JWKS_URL."""
+    import hashlib
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    token = ((answer or {}).get('receipt') or {}).get('jws')
+    if not token:
+        raise MerchantIdentityError('no_receipt', 'the answer carries no receipt (was an API key sent?)')
+    if jwks is None:
+        codigo, jwks = (pide or (lambda url, t: _get(url, t, 'fidem-receipt-check')))(RECEIPTS_JWKS_URL, timeout)
+        if codigo != 200:
+            raise MerchantIdentityError('unknown_kid', 'could not fetch the receipt keys')
+    parts = str(token).split('.')
+    if len(parts) != 3:
+        raise MerchantIdentityError('malformed', 'not a compact JWS')
+    h64, p64, s64 = parts
+    try:
+        hb = _b64(h64)
+        header = json.loads(hb)
+    except Exception:
+        raise MerchantIdentityError('malformed', 'header')
+    if not isinstance(header, dict) or set(header) != {'alg', 'kid', 'typ'} or header['alg'] != 'EdDSA' \
+            or header['typ'] != TYP_RECEIPT or _jcs(header).encode('utf-8') != hb:
+        raise MerchantIdentityError('malformed', 'header')
+    key = next((k for k in (jwks or {}).get('keys', []) if k.get('kid') == header['kid']), None)
+    if not key or key.get('kty') != 'OKP' or key.get('crv') != 'Ed25519':
+        raise MerchantIdentityError('unknown_kid', str(header['kid']))
+    try:
+        Ed25519PublicKey.from_public_bytes(_b64(key['x'])).verify(_b64(s64), f'{h64}.{p64}'.encode('ascii'))
+    except (InvalidSignature, ValueError):
+        raise MerchantIdentityError('invalid_signature')
+    payload = _b64(p64)
+    claims = json.loads(payload)
+    if _jcs(claims).encode('utf-8') != payload:
+        raise MerchantIdentityError('non_canonical_payload')
+    sin = {k: v for k, v in answer.items() if k != 'receipt'}
+    if claims.get('profile') != PROFILE_RECEIPT or claims.get('response_sha256') != hashlib.sha256(_jcs(sin).encode('utf-8')).hexdigest():
+        raise MerchantIdentityError('response_mismatch', 'the receipt does not cover this answer')
+    return claims

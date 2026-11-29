@@ -11,6 +11,8 @@ export interface FidemAnswer {
   retry_after_seconds?: number;
   mvf_file?: Record<string, unknown>;
   company?: Record<string, unknown>;
+  /** Only with an API key, on complete answers: a compact JWS signed with Fidem's receipt key. Check it with verifyReceipt. */
+  receipt?: { jws: string; kid: string; jwks: string; profile: string; note?: string };
   error?: string;
   [key: string]: unknown;
 }
@@ -21,6 +23,8 @@ export interface FidemOptions {
   /** How long to keep asking while the first lookup of a domain is still running. Default 45. */
   maxWaitSeconds?: number;
   signal?: AbortSignal;
+  /** Fidem API key (fk_...). Defaults to process.env.FIDEM_API_KEY. With it, answers carry a signed receipt. */
+  apiKey?: string;
 }
 
 export function fidemCheck(domain: string, options?: FidemOptions): Promise<FidemAnswer>;
@@ -56,7 +60,12 @@ export class MerchantIdentityError extends Error { code: string; }
 export function verifyMerchantIdentity(domain: string, options?: MerchantIdentityOptions): Promise<MerchantIdentityResult>;
 export function verifyClaim(jws: string, jwks: { keys: Array<Record<string, unknown>> }, now?: number): Record<string, unknown>;
 export function route(claims: Record<string, unknown>, options?: { requireRepresentation?: boolean }): 'identity_ok' | 'escalate' | 'block';
-export function jcs(value: unknown): string;
+export function jcs(value: unknown, options?: { floats?: boolean }): string;
+/** Check the signed receipt of an answer made with an API key. Resolves to the receipt claims or throws MerchantIdentityError. */
+export function verifyReceipt(answer: FidemAnswer, options?: { jwks?: { keys: Array<Record<string, unknown>> }; fetch?: typeof globalThis.fetch }): Promise<Record<string, unknown>>;
+export const RECEIPTS_JWKS_URL: string;
+export const TYP_RECEIPT: string;
+export const PROFILE_RECEIPT: string;
 export const ISSUER: string;
 export const SIGNAL: string;
 export const PROFILE: string;

@@ -1,6 +1,6 @@
 {
   "name": "@fidemcheck/ai-sdk",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Check which company operates an online shop before an AI agent pays. Fidem shop check as a Vercel AI SDK tool. Free, no API key.",
   "type": "module",
   "main": "./index.js",

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "crewai-fidem"
-version = "0.2.0"
+version = "0.2.1"
 description = "Check which company operates an online shop before an AI agent pays. Fidem shop check as a CrewAI tool. Free, no API key."
 readme = "README.md"
 license = "MIT"

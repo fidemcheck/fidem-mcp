@@ -70,3 +70,18 @@ import { verifyMerchantIdentity } from '@fidemcheck/ai-sdk';
 const r = await verifyMerchantIdentity('tienda-demo.fidemcheck.com');
 console.log(r.route); // block: Fidem's fictitious shop, never pay it
 ```
+
+## Signed receipts with an API key (new in 0.2.1)
+
+Get a key at https://fidemcheck.com/agents-pricing.html (500 signed checks a month free, then 100 EUR per block of 5,000).
+Set `FIDEM_API_KEY` or pass `apiKey`. Every complete answer then carries a `receipt`: proof of what Fidem answered, to which
+account and when, signed with Fidem's receipt key (separate from the keys that sign shop verifications). Keep it for disputes
+and audits. Without a key the lookup stays free, without a receipt.
+
+```js
+import { fidemCheck, verifyReceipt } from '@fidemcheck/ai-sdk';
+
+const answer = await fidemCheck('tienda-demo.fidemcheck.com', { apiKey: process.env.FIDEM_API_KEY });
+const claims = await verifyReceipt(answer);    // throws MerchantIdentityError if it does not cover this answer
+console.log(claims.decision, claims.checked_at);
+```

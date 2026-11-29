@@ -68,3 +68,20 @@ from langchain_fidem import verify_merchant_identity
 r = verify_merchant_identity('tienda-demo.fidemcheck.com')
 print(r['route'])   # block: Fidem's fictitious shop, never pay it
 ```
+
+## Signed receipts with an API key (new in 0.2.1)
+
+Get a key at https://fidemcheck.com/agents-pricing.html (500 signed checks a month free, then 100 EUR per block of 5,000).
+Set `FIDEM_API_KEY` or pass `api_key=`. Every complete answer then carries a `receipt`: proof of what Fidem answered, to which
+account and when, signed with Fidem's receipt key (separate from the keys that sign shop verifications). Keep it for disputes
+and audits. Without a key the lookup stays free, without a receipt.
+
+```python
+import os
+from langchain_fidem import fidem_check, verify_receipt
+
+os.environ["FIDEM_API_KEY"] = "fk_..."          # or fidem_check(domain, api_key="fk_...")
+answer = fidem_check("tienda-demo.fidemcheck.com")
+claims = verify_receipt(answer)                # raises MerchantIdentityError if it does not cover this answer
+print(claims["decision"], claims["checked_at"])
+```

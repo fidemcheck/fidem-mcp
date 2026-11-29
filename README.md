@@ -70,6 +70,18 @@ Install them with `npm install @fidemcheck/ai-sdk ai zod`, `pip install langchai
 
 Since 0.2.0 every package can also verify Fidem's signed merchant-identity claim (UCP signal `com.fidemcheck.merchant_identity`) before an agent pays: `verifyMerchantIdentity()` in JavaScript, `verify_merchant_identity()` in Python. It checks the Ed25519 signature against Fidem's published keys and returns `identity_ok`, `escalate` or `block`. The claim says which company operates the domain, not who may receive the money. Spec: [mvf-spec/ucp](https://github.com/fidemcheck/mvf-spec/tree/main/ucp).
 
+## Signed receipts with an API key
+
+The MCP server and `/api/v1/shop` stay free without a key. With a key, every complete answer carries a `receipt`: a compact JWS (EdDSA over RFC 8785) that proves what Fidem answered, to which account and when, tied to the whole answer by its SHA-256. Keep it for disputes and audits. The receipt key is published at `https://fidemcheck.com/.well-known/fidem-receipts-jwks.json`, separate from the keys that sign shop verifications.
+
+```
+curl -H "Authorization: Bearer $FIDEM_API_KEY" "https://fidemcheck.com/api/v1/shop?domain=tienda-demo.fidemcheck.com"
+```
+
+Since 0.2.1 the packages send `FIDEM_API_KEY` when it is set and check receipts with `verifyReceipt()` / `verify_receipt()`. `GET /api/v1/receipts?month=YYYY-MM` returns the month's receipts, and `POST /api/v1/account/webhook` sends you a signed event when a merchant you checked is revoked or its verification expires.
+
+500 signed checks a month are free per key, then 100 EUR a month per block of 5,000. Get a key: [fidemcheck.com/agents-pricing.html](https://fidemcheck.com/agents-pricing.html).
+
 ## Examples and framework guides
 
 - [examples/check_shop.py](examples/check_shop.py): a minimal Python agent tool.

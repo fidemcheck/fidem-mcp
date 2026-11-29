@@ -6,6 +6,7 @@ and signed by Fidem when the shop has proved it. Free, no API key.
 from __future__ import annotations
 
 import json
+import os
 import time
 import urllib.error
 import urllib.parse
@@ -15,10 +16,10 @@ from typing import Any, Callable, Optional, Type
 from langchain_core.tools import BaseTool
 from pydantic import BaseModel, Field
 
-__all__ = ['FidemCheckShop', 'fidem_check', 'is_verified', 'verify_merchant_identity', 'MerchantIdentityError']
-__version__ = '0.2.0'
+__all__ = ['FidemCheckShop', 'fidem_check', 'is_verified', 'verify_merchant_identity', 'verify_receipt', 'MerchantIdentityError']
+__version__ = '0.2.1'
 
-from ._senal import MerchantIdentityError, verify_merchant_identity  # noqa: E402  signed claim (UCP signal)
+from ._senal import MerchantIdentityError, verify_merchant_identity, verify_receipt  # noqa: E402  signed claim (UCP signal)
 
 API = 'https://fidemcheck.com/api/v1/shop'
 DESCRIPCION = (
@@ -30,8 +31,11 @@ DESCRIPCION = (
 )
 
 
-def _pide(url: str, timeout: float) -> tuple[int, dict]:
-    req = urllib.request.Request(url, headers={'Accept': 'application/json', 'User-Agent': f'langchain-fidem/{__version__}'})
+def _pide(url: str, timeout: float, api_key: Optional[str] = None) -> tuple[int, dict]:
+    cab = {'Accept': 'application/json', 'User-Agent': f'langchain-fidem/{__version__}'}
+    if api_key:
+        cab['Authorization'] = 'Bearer ' + api_key
+    req = urllib.request.Request(url, headers=cab)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, json.loads(r.read().decode('utf-8'))
@@ -43,16 +47,26 @@ def _pide(url: str, timeout: float) -> tuple[int, dict]:
 
 
 def fidem_check(domain: str, max_wait_seconds: float = 45, timeout: float = 20,
-                pide: Optional[Callable[[str, float], tuple[int, dict]]] = None, dormir: Callable[[float], None] = time.sleep) -> dict:
+                pide: Optional[Callable[[str, float], tuple[int, dict]]] = None, dormir: Callable[[float], None] = time.sleep,
+                api_key: Optional[str] = None) -> dict:
     """Look up a shop domain at Fidem. If the first lookup is still running (lookup_status "in_progress"), waits
-    retry_after_seconds and asks again, so the agent never acts on a partial answer."""
-    pide = pide or _pide
+    retry_after_seconds and asks again, so the agent never acts on a partial answer.
+
+    With an API key (argument or FIDEM_API_KEY) every complete answer carries a signed receipt ("receipt"): proof of what
+    Fidem answered and when. Check it with verify_receipt(answer). Keys: https://fidemcheck.com/agents-pricing.html.
+    Without a key the lookup is free, without a receipt."""
+    clave = api_key or os.environ.get('FIDEM_API_KEY') or None
+    pide = pide or ((lambda u, t: _pide(u, t, clave)) if clave else _pide)
     url = f'{API}?domain={urllib.parse.quote(str(domain).strip())}'
     limite = time.monotonic() + max_wait_seconds
     while True:
         codigo, cuerpo = pide(url, timeout)
         if codigo == 429:
+            if cuerpo.get('error') == 'monthly_quota_exceeded':
+                return cuerpo
             return {'error': 'rate_limited', 'detail': 'Too many lookups from this connection. Try again later.'}
+        if codigo == 401:
+            return {'error': 'invalid_api_key', 'detail': 'Unknown or disabled Fidem API key.'}
         if cuerpo.get('error'):
             return cuerpo
         parcial = cuerpo.get('lookup_status') in ('in_progress', 'busy')
