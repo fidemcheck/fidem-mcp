@@ -78,6 +78,8 @@ The MCP server and `/api/v1/shop` stay free without a key. With a key, every com
 curl -H "Authorization: Bearer $FIDEM_API_KEY" "https://fidemcheck.com/api/v1/shop?domain=tienda-demo.fidemcheck.com"
 ```
 
+In MCP clients that take headers for a remote server, add `"headers": { "Authorization": "Bearer fk_..." }` next to the `url`, and `check_shop` answers carry the receipt too.
+
 Since 0.2.1 the packages send `FIDEM_API_KEY` when it is set and check receipts with `verifyReceipt()` / `verify_receipt()`. `GET /api/v1/receipts?month=YYYY-MM` returns the month's receipts, and `POST /api/v1/account/webhook` sends you a signed event when a merchant you checked is revoked or its verification expires.
 
 500 signed checks a month are free per key, then 100 EUR a month per block of 5,000. Get a key: [fidemcheck.com/agents-pricing.html](https://fidemcheck.com/agents-pricing.html).
