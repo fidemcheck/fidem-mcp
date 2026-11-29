@@ -86,6 +86,7 @@ Since 0.2.1 the packages send `FIDEM_API_KEY` when it is set and check receipts 
 
 - [examples/check_shop.py](examples/check_shop.py): a minimal Python agent tool.
 - [examples/browser_use_checkout_guard.py](examples/browser_use_checkout_guard.py): Browser Use 1.0. Checks the shop before the agent starts and only lets it pay on its own when the identity is verified.
+- [examples/agent_guard_merchant_identity.py](examples/agent_guard_merchant_identity.py): Fidem's signed merchant-identity claim in front of [AlgoVoi Agent Guard](https://github.com/chopmob-cloud/algovoi-agent-guard)'s human-signed spend mandate. Who runs the shop first, then how much may be paid. Offline with throwaway keys, or `--live` against Fidem production.
 - Guides with tested code: [LangChain](https://fidemcheck.com/langchain-check-online-shop.html), [OpenAI Agents SDK](https://fidemcheck.com/openai-agents-sdk-check-online-shop.html), [Vercel AI SDK](https://fidemcheck.com/vercel-ai-sdk-check-online-shop.html).
 
 ## What to tell the user
