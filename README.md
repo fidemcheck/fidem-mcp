@@ -25,6 +25,12 @@ It does not rate products, deliveries or service, and it never turns a missing f
 
 ## Connect it
 
+**Claude (web, desktop and mobile):** Fidem is in [Claude's connector directory](https://claude.ai/directory/connectors/fidem). Open it and press Connect.
+
+**ChatGPT:** Plugins, then Add, then "Add custom MCP server". Name: Fidem. URL: `https://fidemcheck.com/mcp?lang=en`. Authentication: none. Step by step: [check a shop from ChatGPT or Claude](https://fidemcheck.com/check-online-shop-chatgpt-claude.html).
+
+`?lang=en` serves only `check_shop`, without the Spanish copy of the tool. Use it in chat assistants.
+
 **Claude Desktop, Claude Code, Cursor, Windsurf and any client that reads `mcpServers`:**
 
 ```json
