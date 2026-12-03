@@ -117,11 +117,13 @@ The first lookup of a domain Fidem has never seen answers within about 7 seconds
 
 ## Limits, measured
 
-On 24 November 2026 we ran 1,000 shops from 14 countries through the same check and published the results, including what fails: [what an AI agent can know about an online shop](https://fidemcheck.com/what-ai-agents-can-know-about-a-shop.html). Limit: 300 lookups per hour per IP.
+On 24 November 2026 we ran 1,000 shops from 14 countries through the same check and published the results, including what fails: [what an AI agent can know about an online shop](https://fidemcheck.com/what-ai-agents-can-know-about-a-shop.html). The raw data for all 1,000 shops is open (CSV, CC BY 4.0): [fidemcheck/agent-shop-dataset](https://github.com/fidemcheck/agent-shop-dataset).
+
+Without a key: 50 lookups a day per connection, API and MCP together. A free key gives 500 signed lookups a month: [fidemcheck.com/agents-pricing](https://fidemcheck.com/agents-pricing.html).
 
 ## For shops
 
-Shops can prove who runs them by publishing a signed file. It is free for founding shops: [fidemcheck.com/for-shops](https://fidemcheck.com/for-shops.html).
+Shops can prove who runs them by publishing a signed file. Verification is free for every shop: [fidemcheck.com/for-shops](https://fidemcheck.com/for-shops.html). Every shop also has a public page with what an agent sees of it today, for example `https://fidemcheck.com/v/<domain>`.
 
 ## Registry
 
