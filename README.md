@@ -119,6 +119,8 @@ The first lookup of a domain Fidem has never seen answers within about 7 seconds
 
 On 24 November 2026 we ran 1,000 shops from 14 countries through the same check and published the results, including what fails: [what an AI agent can know about an online shop](https://fidemcheck.com/what-ai-agents-can-know-about-a-shop.html). The raw data for all 1,000 shops is open (CSV, CC BY 4.0): [fidemcheck/agent-shop-dataset](https://github.com/fidemcheck/agent-shop-dataset).
 
+Update, 4 December 2026: with 3,388 shops checked, only 38% name a company that an official register or an OV/EV certificate confirms. [Full table](https://fidemcheck.com/can-ai-agents-tell-who-runs-a-shop.html). Every shop with company backing has a public page: [fidemcheck.com/tiendas/](https://fidemcheck.com/tiendas/).
+
 Without a key: 50 lookups a day per connection, API and MCP together. A free key gives 500 signed lookups a month: [fidemcheck.com/agents-pricing](https://fidemcheck.com/agents-pricing.html).
 
 ## For shops
