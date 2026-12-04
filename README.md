@@ -41,6 +41,16 @@ It does not rate products, deliveries or service, and it never turns a missing f
 }
 ```
 
+**Cline** (`cline_mcp_settings.json`, see [llms-install.md](llms-install.md)):
+
+```json
+{
+  "mcpServers": {
+    "fidem": { "type": "streamableHttp", "url": "https://fidemcheck.com/mcp", "disabled": false, "autoApprove": ["check_shop"] }
+  }
+}
+```
+
 **VS Code** (`.vscode/mcp.json`):
 
 ```json
