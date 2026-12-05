@@ -113,8 +113,8 @@ Branch on `decision`. It is the same in the MCP tool, the REST API and the [refe
 
 | `decision` | What it means | What the agent should do |
 |---|---|---|
-| `verified` | The company proved control of the domain and was checked against the official register. The only value where `identity_verified` is `true` | Pay without asking, if your policy allows it |
-| `domain_proven` | The shop proved the domain on the free plan, without a signed file | Show the user the facts and ask |
+| `verified` | The shop proved control of the domain and the company was matched in the official register. The only value where `identity_verified` is `true`. `mvf_file.representation_proven` says whether it also proved it represents the company | Identity check cleared. It says who runs the shop, not who receives the money: still check the payee, the amount and your spending limits, and get any required approval |
+| `domain_proven` | Domain control proven. No signed verification yet, and representation of the company not verified | Show the user the facts and ask |
 | `in_review` | The shop proved the domain and its company is being checked | Show the facts and ask |
 | `not_verified` | No verification. Most shops have none yet, so this is not a sign of fraud | Show the facts and ask |
 | `revoked`, `expired`, `invalid_file` | A verification existed and no longer holds | Ask, and say why |

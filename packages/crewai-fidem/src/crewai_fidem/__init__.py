@@ -18,7 +18,7 @@ from crewai.tools import BaseTool
 from pydantic import BaseModel, Field
 
 __all__ = ['FidemCheckShopTool', 'FidemCheckShopInput', 'fidem_check', 'is_verified', 'verify_merchant_identity', 'verify_receipt', 'MerchantIdentityError']
-__version__ = '0.2.1'
+__version__ = '0.2.2'
 
 from ._senal import MerchantIdentityError, verify_merchant_identity, verify_receipt  # noqa: E402  signed claim (UCP signal)
 
@@ -27,7 +27,8 @@ DESCRIPCION = (
     'Check an online shop by its domain before paying: which company operates it, whether that company is in an official register '
     '(EU VIES, UK Companies House), domain age, first archived copy, TLS certificate, stated return window, open phishing lists and '
     'whether its robots.txt lets AI agents in. "identity_verified" is true only when "decision" is "verified": the shop proved it '
-    'controls the domain and its company, and Fidem signed it. Any other decision means the identity is not verified, which is not '
+    'controls the domain and Fidem signed it after matching the company in an official register. It says who runs the shop, not who '
+    'receives the money or whether the payment is authorized. Any other decision means the identity is not verified, which is not '
     'a sign of fraud. "fictitious_demo" is Fidem\'s fictitious example and must never be paid. No score and no buying advice.'
 )
 

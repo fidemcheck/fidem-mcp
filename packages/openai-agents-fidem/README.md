@@ -20,7 +20,10 @@ from openai_agents_fidem import check_shop
 
 agent = Agent(
     name="Shopper",
-    instructions="Before paying any shop, call check_shop. Only pay on your own when identity_verified is true.",
+    instructions=(
+        "Before paying, call check_shop. A verified result clears the identity check only. "
+        "Check the payee and the amount separately, apply spending limits and get any required approval before paying."
+    ),
     tools=[check_shop],
 )
 result = Runner.run_sync(agent, "Before buying, check who runs tienda-demo.fidemcheck.com.")
@@ -55,8 +58,8 @@ Branch on `decision`. Only `verified`, with `identity_verified: True`, means the
 
 | `decision` | Meaning |
 |---|---|
-| `verified` | The shop proved the domain and its company, and Fidem signed it. |
-| `domain_proven` | The shop proved the domain on the free plan, with no signed file and no proof of representation. |
+| `verified` | The shop proved it controls the domain, Fidem matched the company in an official register and signed it. `mvf_file.representation_proven` says whether the shop also proved it represents the company. |
+| `domain_proven` | Domain control proven. No signed verification yet, and representation of the company not verified. |
 | `in_review` | The shop proved the domain and Fidem is reviewing the company. |
 | `not_verified` | No verification. This is not a sign of fraud: most shops have simply not done it. |
 | `revoked`, `expired`, `invalid_file` | There was a verification and it no longer holds. |
@@ -75,7 +78,7 @@ If you prefer MCP, Fidem also runs a remote MCP server at `https://fidemcheck.co
 
 - API and MCP server: https://fidemcheck.com/for-agents.html
 - The signed file format (MVF, open standard): https://github.com/fidemcheck/mvf-spec
-- Limit: 300 lookups per hour per IP.
+- Limit without a key: 50 lookups a day per IP. A free key adds 500 signed checks a month.
 - Fidem gives no score and no buying advice, and says nothing about product quality or delivery.
 
 MIT licence. Fidem, hola@fidemcheck.com.

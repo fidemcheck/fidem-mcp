@@ -15,7 +15,7 @@ export async function fidemCheck(domain, { fetch: f = globalThis.fetch, maxWaitS
   // With an API key (option or FIDEM_API_KEY) every complete answer carries a signed receipt: check it with verifyReceipt(answer).
   // Keys: https://fidemcheck.com/agents-pricing.html. Without a key the lookup is free, without a receipt.
   const key = apiKey || (typeof process !== 'undefined' ? process.env?.FIDEM_API_KEY : undefined);
-  const headers = { Accept: 'application/json', 'User-Agent': 'fidemcheck-ai-sdk/0.2.1', ...(key ? { Authorization: `Bearer ${key}` } : {}) };
+  const headers = { Accept: 'application/json', 'User-Agent': 'fidemcheck-ai-sdk/0.2.2', ...(key ? { Authorization: `Bearer ${key}` } : {}) };
   const url = `${API}?domain=${encodeURIComponent(String(domain).trim())}`;
   const limit = Date.now() + maxWaitSeconds * 1000;
   for (;;) {
@@ -49,7 +49,8 @@ export function checkShop(options = {}) {
       'Check an online shop by its domain before paying: which company operates it, whether that company is in an official register ' +
       '(EU VIES, UK Companies House), domain age, first archived copy, TLS certificate, stated return window, open phishing lists and ' +
       'whether its robots.txt lets AI agents in. "identity_verified" is true only when "decision" is "verified": the shop proved it ' +
-      'controls the domain and its company, and Fidem signed it. Any other decision means the identity is not verified, which is not ' +
+      'controls the domain and Fidem signed it after matching the company in an official register. It says who runs the shop, not who ' +
+      'receives the money or whether the payment is authorized. Any other decision means the identity is not verified, which is not ' +
       'a sign of fraud. "fictitious_demo" is Fidem\'s fictitious example and must never be paid. No score and no buying advice.',
     inputSchema: z.object({ domain: z.string().describe('Shop domain or URL, for example shop.com') }),
     execute: async ({ domain }, { abortSignal } = {}) => fidemCheck(domain, { ...options, signal: abortSignal }),
