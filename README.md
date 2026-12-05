@@ -104,7 +104,7 @@ Since 0.2.1 the packages send `FIDEM_API_KEY` when it is set and check receipts 
 
 - [examples/check_shop.py](examples/check_shop.py): a minimal Python agent tool.
 - [examples/browser_use_checkout_guard.py](examples/browser_use_checkout_guard.py): Browser Use 1.0. Checks the shop before the agent starts; a verified identity clears that check only, and payee, amount and limit are confirmed before the pay click.
-- [examples/x402-before-pay](examples/x402-before-pay): x402 client hook (`onBeforePaymentCreation`) that looks up the paid resource's domain and aborts payment creation unless the seller is verified. One file, no dependencies, tested against the official `@x402/core` client.
+- [examples/x402-before-pay](examples/x402-before-pay) (also on npm as [`@fidemcheck/x402-guard`](packages/x402-guard)): x402 client hook (`onBeforePaymentCreation`) that looks up the paid resource's domain and aborts payment creation unless the seller is verified. One file, no dependencies, tested against the official `@x402/core` client.
 - [examples/agent_guard_merchant_identity.py](examples/agent_guard_merchant_identity.py): Fidem's signed merchant-identity claim in front of [AlgoVoi Agent Guard](https://github.com/chopmob-cloud/algovoi-agent-guard)'s human-signed spend mandate. Who runs the shop first, then how much may be paid. Offline with throwaway keys, or `--live` against Fidem production.
 - Guides with tested code: [LangChain](https://fidemcheck.com/langchain-check-online-shop.html), [OpenAI Agents SDK](https://fidemcheck.com/openai-agents-sdk-check-online-shop.html), [Vercel AI SDK](https://fidemcheck.com/vercel-ai-sdk-check-online-shop.html).
 
