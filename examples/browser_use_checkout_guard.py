@@ -31,10 +31,12 @@ def check_shop(domain: str, tries: int = 4) -> dict:
 
 
 def payment_rule(answer: dict) -> str:
-    """The instruction for the agent. Only "verified" lets it pay without asking."""
+    """The instruction for the agent. "verified" clears the identity check only, never the payment itself."""
     if answer.get('identity_verified') is True:
         company = ((answer.get('mvf_file') or {}).get('legal_entity') or {}).get('name') or 'the verified company'
-        return f'Fidem verified that this shop is run by {company.rstrip(".")}. You may complete the payment.'
+        return (f'Fidem verified that this shop is run by {company.rstrip(".")}. That clears the identity check only. '
+                'Before the final pay click, confirm the payee shown at checkout is that company and the amount matches '
+                'what the user approved, and stay within your spending limit. If anything differs, call ask_human and stop.')
     if (answer.get('phishing_lists') or {}).get('code') == 'listed':
         return 'This domain is on a phishing list. Do not pay. Stop and tell the user.'
     if answer.get('decision') in ('fictitious_demo', 'revoked'):
