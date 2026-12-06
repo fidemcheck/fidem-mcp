@@ -1,0 +1,11 @@
+{
+  "name": "fidem",
+  "owner": { "name": "Fidem", "email": "hola@fidemcheck.com" },
+  "plugins": [
+    {
+      "name": "fidem",
+      "source": "./",
+      "description": "Check who runs an online shop before your agent pays. Free remote MCP server plus the skills check-shop-before-paying and add-merchant-check."
+    }
+  ]
+}

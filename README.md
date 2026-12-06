@@ -67,6 +67,22 @@ It does not rate products, deliveries or service, and it never turns a missing f
 claude mcp add --transport http fidem https://fidemcheck.com/mcp
 ```
 
+**Claude Code plugin** (the MCP server plus both skills below):
+
+```
+/plugin marketplace add fidemcheck/fidem-mcp
+/plugin install fidem@fidem
+```
+
+**Agent Skills** for Claude, Codex, Cursor, Gemini CLI and other agents that read `SKILL.md`:
+
+```
+npx skills add fidemcheck/fidem-mcp
+```
+
+- [`check-shop-before-paying`](skills/check-shop-before-paying/SKILL.md): when a user asks whether a shop is legit, or before the agent pays, look it up and tell the user what it found, without calling a shop fraudulent for a missing fact.
+- [`add-merchant-check`](skills/add-merchant-check/SKILL.md): for coding agents. Picks the right package for the stack (x402, MPP, AI SDK, LangChain, OpenAI Agents, CrewAI, MCP or HTTP) and wires the check in before the payment step.
+
 **No MCP? Call the API.** Same answer as JSON, described in [OpenAPI 3.1](https://fidemcheck.com/openapi.json):
 
 ```
@@ -126,6 +142,8 @@ Branch on `decision`. It is the same in the MCP tool, the REST API and the [refe
 | `no_data` | The check could not finish | Ask |
 
 If `phishing_lists.code` is `listed`, the domain is on an open list of active phishing sites. Do not pay.
+
+If `lookalike_name.code` is `contains_other_brand`, the domain is a much older website's name plus a word such as `sale`, `outlet` or `us` (for example a domain registered this year named after a brand whose own site dates from 2009). Ask the user to confirm on `lookalike_name.other_domain` that the shop is theirs before paying.
 
 The first lookup of a domain Fidem has never seen answers within about 7 seconds. If the full check is still running you get `lookup_status: "in_progress"` and `retry_after_seconds: 15`, and the next call returns the full answer from cache.
 
