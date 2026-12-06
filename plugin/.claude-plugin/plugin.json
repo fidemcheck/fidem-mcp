@@ -10,6 +10,9 @@
   "homepage": "https://fidemcheck.com/for-agents.html",
   "icon": "./.claude-plugin/icon.png",
   "privacyPolicyUrl": "https://fidemcheck.com/privacy.html",
+  "termsOfServiceUrl": "https://fidemcheck.com/terms.html",
+  "supportUrl": "https://github.com/fidemcheck/fidem-mcp/issues",
+  "documentationUrl": "https://github.com/fidemcheck/fidem-mcp#readme",
   "repository": "https://github.com/fidemcheck/fidem-mcp",
   "license": "MIT",
   "keywords": [
