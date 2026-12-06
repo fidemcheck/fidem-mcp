@@ -2,12 +2,29 @@
   "name": "fidem",
   "version": "1.0.0",
   "description": "Check who runs an online shop before your agent pays: company in official registers, domain age, phishing lists and lookalike names. Free remote MCP server plus two skills.",
-  "author": { "name": "Fidem", "email": "hola@fidemcheck.com", "url": "https://fidemcheck.com" },
+  "author": {
+    "name": "Fidem",
+    "email": "hola@fidemcheck.com",
+    "url": "https://fidemcheck.com"
+  },
   "homepage": "https://fidemcheck.com/for-agents.html",
+  "icon": "./icon.png",
+  "privacyPolicyUrl": "https://fidemcheck.com/privacy.html",
   "repository": "https://github.com/fidemcheck/fidem-mcp",
   "license": "MIT",
-  "keywords": ["shopping", "payments", "merchant", "verification", "agentic-commerce", "x402", "mcp"],
+  "keywords": [
+    "shopping",
+    "payments",
+    "merchant",
+    "verification",
+    "agentic-commerce",
+    "x402",
+    "mcp"
+  ],
   "mcpServers": {
-    "fidem": { "type": "http", "url": "https://fidemcheck.com/mcp?lang=en" }
+    "fidem": {
+      "type": "http",
+      "url": "https://fidemcheck.com/mcp?lang=en"
+    }
   }
 }
