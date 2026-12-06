@@ -1,0 +1,19 @@
+{
+  "name": "@fidemcheck/mppx-guard",
+  "version": "0.1.0",
+  "description": "Pre-payment guard for mppx (Machine Payments Protocol): on a 402, check which company runs the seller's domain at Fidem and stop unless it is verified. No dependencies.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "import": "./index.js" } },
+  "files": ["index.js", "index.d.ts", "README.md", "LICENSE"],
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "keywords": ["mpp", "mppx", "machine-payments", "http-402", "ai-agents", "agentic-payments", "merchant-verification", "pre-payment", "fidem"],
+  "homepage": "https://github.com/fidemcheck/fidem-mcp/tree/main/packages/mppx-guard",
+  "repository": { "type": "git", "url": "git+https://github.com/fidemcheck/fidem-mcp.git", "directory": "packages/mppx-guard" },
+  "bugs": { "url": "https://github.com/fidemcheck/fidem-mcp/issues" },
+  "author": "Fidem <hola@fidemcheck.com> (https://fidemcheck.com)",
+  "license": "MIT"
+}
