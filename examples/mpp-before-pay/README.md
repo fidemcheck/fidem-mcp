@@ -4,6 +4,8 @@ Check who runs the domain that asks for a payment before [mppx](https://github.c
 
 `fidem-mpp-guard.mjs` looks up the domain at [Fidem](https://fidemcheck.com/for-agents.html) and declines the payment unless Fidem has verified the seller's identity. When it declines, mppx pays nothing and returns the 402 response to your code. One file, no dependencies, Node 18 or later.
 
+For most projects, use the npm package [`@fidemcheck/mppx-guard`](../../packages/mppx-guard) instead: one `fetch` option, and it throws a `FidemBlockedError` you can show to the user. This example is the hook-based variant, for code that would rather get the unpaid 402 back.
+
 Fidem checks the company behind a domain in official registers (EU VIES, UK Companies House), reads the signed identity file a seller can publish, and looks at domain age, the TLS certificate and open phishing lists.
 
 ## Use
