@@ -4,7 +4,7 @@
   "plugins": [
     {
       "name": "fidem",
-      "source": "./",
+      "source": "./plugin",
       "description": "Check who runs an online shop before your agent pays. Free remote MCP server plus the skills check-shop-before-paying and add-merchant-check."
     }
   ]

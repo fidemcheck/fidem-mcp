@@ -80,8 +80,8 @@ claude mcp add --transport http fidem https://fidemcheck.com/mcp
 npx skills add fidemcheck/fidem-mcp
 ```
 
-- [`check-shop-before-paying`](skills/check-shop-before-paying/SKILL.md): when a user asks whether a shop is legit, or before the agent pays, look it up and tell the user what it found, without calling a shop fraudulent for a missing fact.
-- [`add-merchant-check`](skills/add-merchant-check/SKILL.md): for coding agents. Picks the right package for the stack (x402, MPP, AI SDK, LangChain, OpenAI Agents, CrewAI, MCP or HTTP) and wires the check in before the payment step.
+- [`check-shop-before-paying`](plugin/skills/check-shop-before-paying/SKILL.md): when a user asks whether a shop is legit, or before the agent pays, look it up and tell the user what it found, without calling a shop fraudulent for a missing fact.
+- [`add-merchant-check`](plugin/skills/add-merchant-check/SKILL.md): for coding agents. Picks the right package for the stack (x402, MPP, AI SDK, LangChain, OpenAI Agents, CrewAI, MCP or HTTP) and wires the check in before the payment step.
 
 **No MCP? Call the API.** Same answer as JSON, described in [OpenAPI 3.1](https://fidemcheck.com/openapi.json):
 
