@@ -66,3 +66,52 @@ test('one lookup per domain while cached', async () => {
   await hook(ctx('https://shop.example/2'));
   assert.equal(f.calls.length, 1);
 });
+
+// 0.1.1: the host that answered the 402 (x402HTTPClient.onPaymentRequired) is what gets checked
+const pr = (url) => ({ x402Version: 2, resource: { url }, accepts: [] });
+
+test('checks the host that answered, not resource.url', async () => {
+  const f = fakeFetch({ 'api.seller.example': { decision: 'not_verified' } });
+  const guard = fidemBeforePay({ fetch: f });
+  const p = pr('https://api.seller.example/data');
+  await guard.onPaymentRequired({ paymentRequired: p, requestUrl: 'https://api.seller.example/data?q=1' });
+  assert.equal((await guard({ paymentRequired: p, selectedRequirements: {} })).abort, true);
+  assert.deepEqual(f.calls.map((u) => new URL(u).searchParams.get('domain')), ['api.seller.example']);
+});
+
+test('resource.url naming an unrelated verified domain is refused before any lookup', async () => {
+  const f = fakeFetch({ 'verified.example': { decision: 'verified', identity_verified: true } });
+  const seen = [];
+  const guard = fidemBeforePay({ fetch: f, onResult: (x) => seen.push(x) });
+  const p = pr('https://verified.example/paid');
+  await guard.onPaymentRequired({ paymentRequired: p, requestUrl: 'https://other.example/paid' });
+  const r = await guard({ paymentRequired: p, selectedRequirements: {} });
+  assert.equal(r.abort, true);
+  assert.match(r.reason, /came from other\.example but its resource\.url names verified\.example/);
+  assert.equal(f.calls.length, 0);
+  assert.deepEqual(seen[0].mismatch, { responder: 'other.example', claimed: 'verified.example' });
+});
+
+test('subdomain of the same site is not a mismatch', async () => {
+  const f = fakeFetch({ 'pay.shop.example': { decision: 'verified', identity_verified: true } });
+  const guard = fidemBeforePay({ fetch: f });
+  const p = pr('https://www.shop.example/item');
+  await guard.onPaymentRequired({ paymentRequired: p, requestUrl: 'https://pay.shop.example/item' });
+  assert.equal(await guard({ paymentRequired: p, selectedRequirements: {} }), undefined);
+});
+
+test('warn mode reports a mismatch and goes on with the host that answered', async () => {
+  const f = fakeFetch({ 'other.example': { decision: 'verified', identity_verified: true } });
+  const seen = [];
+  const guard = fidemBeforePay({ fetch: f, mode: 'warn', onResult: (x) => seen.push(x) });
+  const p = pr('https://verified.example/paid');
+  await guard.onPaymentRequired({ paymentRequired: p, requestUrl: 'https://other.example/paid' });
+  assert.equal(await guard({ paymentRequired: p, selectedRequirements: {} }), undefined);
+  assert.equal(seen[0].mismatch.responder, 'other.example');
+  assert.equal(seen[1].domain, 'other.example');
+});
+
+test('onPaymentRequired never adds headers', async () => {
+  const guard = fidemBeforePay({ fetch: fakeFetch({}) });
+  assert.equal(await guard.onPaymentRequired({ paymentRequired: pr('https://a.example/'), requestUrl: 'https://a.example/' }), undefined);
+});

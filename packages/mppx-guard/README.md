@@ -2,6 +2,8 @@
 
 Check who runs the seller's domain before [mppx](https://www.npmjs.com/package/mppx), the Machine Payments Protocol client, pays a 402.
 
+Step-by-step guide: https://fidemcheck.com/mpp-check-seller-before-paying.html
+
 ```
 npm install @fidemcheck/mppx-guard
 ```
