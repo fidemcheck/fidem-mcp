@@ -27,7 +27,9 @@ It does not rate products, deliveries or service, and it never turns a missing f
 
 **Claude (web, desktop and mobile):** Fidem is in [Claude's connector directory](https://claude.ai/directory/connectors/fidem). Open it and press Connect.
 
-**ChatGPT:** Plugins, then Add, then "Add custom MCP server". Name: Fidem. URL: `https://fidemcheck.com/mcp?lang=en`. Authentication: none. Step by step: [check a shop from ChatGPT or Claude](https://fidemcheck.com/check-online-shop-chatgpt-claude.html).
+**ChatGPT:** Plugins, then Add, then "Add custom MCP server". Name: Fidem. URL: `https://fidemcheck.com/mcp?lang=en`. Authentication: none. Step by step: [check a shop from ChatGPT, Claude or Grok](https://fidemcheck.com/check-online-shop-chatgpt-claude.html).
+
+**Grok and Grok Bot:** grok.com/connectors, then New Connector, then Custom, and paste `https://fidemcheck.com/mcp?lang=en`. No sign-in. For a Bot that buys for you, ask it to connect the same address and to check each new shop with Fidem before it pays.
 
 `?lang=en` serves only `check_shop`, without the Spanish copy of the tool. Use it in chat assistants.
 
